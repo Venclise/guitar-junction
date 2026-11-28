@@ -2,17 +2,15 @@ import RecommendProducts from "@/components/products/RecommendedProducts";
 import SingleProduct from "@/components/products/SingleProduct";
 import type { Metadata } from "next";
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const baseUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.guitarjunction.pk"
+).replace(/\/$/, "");
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
 
-// 1. Dynamic SEO Metadata Generator
-export async function generateMetadata(
-  { params }: Props
-): Promise<Metadata> {
-  // FIXED: Changed productid to slug to match the [slug] folder parameter
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
 
   const res = await fetch(`${baseUrl}/api/products/${slug}`, {
@@ -21,17 +19,18 @@ export async function generateMetadata(
 
   if (!res.ok) {
     return {
-      title: "Product Not Found | Guitar Center Lahore",
+      title: "Product Not Found | Guitar Junction Lahore",
     };
   }
 
   const product = await res.json();
 
   const storeLocation = "Lahore, Pakistan";
-  const brandName = "Guitar Center";
+  const brandName = "Guitar Junction";
+  const productUrl = `${baseUrl}/products/item/${slug}`;
   const productTitle = `${product.title} Price in Pakistan | ${brandName} Lahore`;
   const cleanDescription = (product.description || "").replace(/<[^>]*>?/gm, "");
-  const productDescription = `${cleanDescription.slice(0, 150)}... Buy ${product.title} at the best price in ${storeLocation}. Authentic musical instruments with nationwide delivery.`;
+  const productDescription = `${cleanDescription.slice(0, 150)}... Buy ${product.title} at the best price in ${storeLocation}. Authentic guitars and accessories with delivery across Pakistan.`;
 
   const primaryImage =
     Array.isArray(product.image) && product.image.length > 0
@@ -42,12 +41,12 @@ export async function generateMetadata(
     title: productTitle,
     description: productDescription,
     alternates: {
-      canonical: `${baseUrl}/product/${slug}`,
+      canonical: productUrl,
     },
     openGraph: {
       title: productTitle,
       description: productDescription,
-      url: `${baseUrl}/product/${slug}`,
+      url: productUrl,
       siteName: brandName,
       images: [
         {
@@ -69,14 +68,14 @@ export async function generateMetadata(
     keywords: [
       `${product.title} price in Pakistan`,
       `${product.title} Lahore`,
-      "buy instruments online Pakistan",
-      "music shop Lahore",
-      "best musical instruments DHA Gulberg Lahore",
+      `buy ${product.title} online Pakistan`,
+      "Guitar Junction Lahore",
+      "guitar shop Lahore",
+      "guitars and accessories Gulberg Lahore",
       "authentic guitars Pakistan",
     ],
   };
 }
-
 
 export default async function Page({ params }: Props) {
   const { slug } = await params;
@@ -104,6 +103,7 @@ export default async function Page({ params }: Props) {
   }
 
   const cleanDescription = (product.description || "").replace(/<[^>]*>?/gm, "");
+  const productUrl = `${baseUrl}/products/item/${slug}`;
   const primaryImage =
     Array.isArray(product.image) && product.image.length > 0
       ? product.image[0]
@@ -115,22 +115,28 @@ export default async function Page({ params }: Props) {
     name: product.title,
     image: product.image || [primaryImage],
     description: cleanDescription,
+    category: product.category,
     brand: {
       "@type": "Brand",
-      name: product.brand || "Guitar Center Lahore",
+      name: product.brand || "Guitar Junction",
     },
     offers: {
       "@type": "Offer",
-      url: `${baseUrl}/product/${slug}`,
+      url: productUrl,
       priceCurrency: "PKR",
       price: product.price,
+      itemCondition: "https://schema.org/NewCondition",
       availability: "https://schema.org/InStock",
       seller: {
         "@type": "MusicStore",
-        name: "Guitar Center",
+        name: "Guitar Junction",
+        telephone: "+923028125679",
         address: {
           "@type": "PostalAddress",
+          streetAddress: "Main Boulevard, Gulberg III",
           addressLocality: "Lahore",
+          addressRegion: "Punjab",
+          postalCode: "54660",
           addressCountry: "PK",
         },
       },
@@ -138,7 +144,7 @@ export default async function Page({ params }: Props) {
   };
 
   return (
-    <div className=" py-20 ">
+    <div className="py-20">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

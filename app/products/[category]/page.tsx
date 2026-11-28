@@ -1,130 +1,160 @@
-  
+import RecommendProducts from "@/components/products/RecommendedProducts";
+import SingleProduct from "@/components/products/SingleProduct";
+import type { Metadata } from "next";
 
+const baseUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.guitarjunction.pk"
+).replace(/\/$/, "");
 
-import ProductCard from "@/components/products/ProductCard";
-import { notFound } from "next/navigation";
-import { Metadata } from "next";
-import React from "react";
-
-const baseUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-
-const slugToCategory = (slug?: string) => {
-  if (!slug) return "";
-  return slug.replace(/-/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
+type Props = {
+  params: Promise<{ slug: string }>;
 };
 
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
 
-export async function generateStaticParams() {
-  return [
-    { category: "guitars" },
-    { category: "violins" },
-    { category: "keyboards" },
-    { category: "drums" },
-    { category: "darbuka" },
-    { category: "accessories" },
-  ];
-}
+  const res = await fetch(`${baseUrl}/api/products/${slug}`, {
+    cache: "no-store",
+  });
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ category?: string }>;
-}): Promise<Metadata> {
-  const { category } = await params;
-  const formattedCategory = slugToCategory(category);
+  if (!res.ok) {
+    return {
+      title: "Product Not Found | Guitar Junction Lahore",
+    };
+  }
+
+  const product = await res.json();
+
+  const storeLocation = "Lahore, Pakistan";
+  const brandName = "Guitar Junction";
+  const productUrl = `${baseUrl}/products/item/${slug}`;
+  const productTitle = `${product.title} Price in Pakistan | ${brandName} Lahore`;
+  const cleanDescription = (product.description || "").replace(/<[^>]*>?/gm, "");
+  const productDescription = `${cleanDescription.slice(0, 150)}... Buy ${product.title} at the best price in ${storeLocation}. Authentic guitars and accessories with delivery across Pakistan.`;
+
+  const primaryImage =
+    Array.isArray(product.image) && product.image.length > 0
+      ? product.image[0]
+      : `${baseUrl}/hero3.jpg`;
 
   return {
-    title: `${formattedCategory} in Lahore | Premium Instruments & Music Gear`,
-
-    description: `Explore top quality ${formattedCategory} in Lahore. From beginner-friendly models to professional-grade instruments, discover authentic musical gear at our Lahore shop with nationwide delivery.`,
-
+    title: productTitle,
+    description: productDescription,
     alternates: {
-      canonical: `${baseUrl}/products/${category}`,
+      canonical: productUrl,
     },
-
     openGraph: {
-      title: `Best ${formattedCategory} Shop in Lahore | Guitar Center`,
-      description: `Discover authentic ${formattedCategory} crafted for musicians. Visit our Lahore store or order online across Pakistan.`,
-      url: `${baseUrl}/products/${category}`,
-      siteName: "Guitar Center",
+      title: productTitle,
+      description: productDescription,
+      url: productUrl,
+      siteName: brandName,
       images: [
         {
-          url: "/hero3.jpg",
+          url: primaryImage,
           width: 1200,
           height: 630,
-          alt: `Buy ${formattedCategory} at our Lahore Store`,
+          alt: `Buy ${product.title} at ${brandName} Lahore`,
         },
       ],
-      type: "website",
       locale: "en_PK",
+      type: "website",
     },
-
-    keywords: [
-      `${formattedCategory} Lahore`,
-      "musical instrument store in Lahore",
-      "buy instruments online Pakistan",
-      "music shop Gulberg Lahore",
-      "guitars keyboards drums Lahore",
-      "DHA Lahore music shop",
-    ],
-
     twitter: {
       card: "summary_large_image",
-      title: `Premium ${formattedCategory} | Lahore's Best Music Store`,
-      description: `Shop the finest collection of ${formattedCategory}. High-quality instruments delivered across Pakistan.`,
+      title: productTitle,
+      description: productDescription,
+      images: [primaryImage],
     },
+    keywords: [
+      `${product.title} price in Pakistan`,
+      `${product.title} Lahore`,
+      `buy ${product.title} online Pakistan`,
+      "Guitar Junction Lahore",
+      "guitar shop Lahore",
+      "guitars and accessories Gulberg Lahore",
+      "authentic guitars Pakistan",
+    ],
   };
 }
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ category?: string }>;
-}) {
-  const { category } = await params;
+export default async function Page({ params }: Props) {
+  const { slug } = await params;
 
-  if (!category) {
-    notFound();
+  const res = await fetch(`${baseUrl}/api/products/${slug}`, {
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch the product");
   }
 
-  const formattedCategory = slugToCategory(category);
+  const product = await res.json();
 
-  const query = new URLSearchParams();
-  query.set("category", formattedCategory);
-
-  const res = await fetch(
-    `${baseUrl}/api/products?${query.toString()}`,
+  const recommendres = await fetch(
+    `${baseUrl}/api/products/related?category=${encodeURIComponent(
+      product.category
+    )}&productId=${product._id}&sort=newest&limit=6`,
     { cache: "no-store" }
   );
 
-  if (!res.ok) {
-    return (
-      <div className="p-10 text-center text-red-500 font-medium mt-24">
-        Failed to fetch products. Please try again later.
-      </div>
-    );
+  let data = [];
+  if (recommendres.ok) {
+    data = await recommendres.json();
   }
 
-  const data = await res.json();
+  const cleanDescription = (product.description || "").replace(/<[^>]*>?/gm, "");
+  const productUrl = `${baseUrl}/products/item/${slug}`;
+  const primaryImage =
+    Array.isArray(product.image) && product.image.length > 0
+      ? product.image[0]
+      : `${baseUrl}/hero3.jpg`;
+
+  const productSchema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.title,
+    image: product.image || [primaryImage],
+    description: cleanDescription,
+    category: product.category,
+    brand: {
+      "@type": "Brand",
+      name: product.brand || "Guitar Junction",
+    },
+    offers: {
+      "@type": "Offer",
+      url: productUrl,
+      priceCurrency: "PKR",
+      price: product.price,
+      itemCondition: "https://schema.org/NewCondition",
+      availability: "https://schema.org/InStock",
+      seller: {
+        "@type": "MusicStore",
+        name: "Guitar Junction",
+        telephone: "+923028125679",
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "Main Boulevard, Gulberg III",
+          addressLocality: "Lahore",
+          addressRegion: "Punjab",
+          postalCode: "54660",
+          addressCountry: "PK",
+        },
+      },
+    },
+  };
 
   return (
-    <div className="mt-24">
-      <h1 className="text-2xl lg:text-4xl font-bold uppercase tracking-wide p-5">
-        Shop {formattedCategory}
-      </h1>
+    <div className="py-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(productSchema),
+        }}
+      />
 
-      {data.length === 0 ? (
-        <div className="py-20 text-center text-gray-500">
-          No products found in this category.
-        </div>
-      ) : (
-         <div className="grid grid-cols-2  md:grid-cols-3 lg:grid-cols-4 gap-1 gap-y-1 py-20">
-          {data.map((product: any) => (
-            <ProductCard data={product} key={product._id} />
-          ))}
-        </div>
-      )}
+      <SingleProduct product={product} />
+
+      {data.length > 0 && <RecommendProducts data={data} />}
     </div>
   );
 }

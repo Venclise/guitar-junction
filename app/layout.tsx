@@ -7,26 +7,36 @@ import Footer from "@/components/Footer";
 import ChatBtn from "@/components/ChatBtn";
 import { Suspense } from "react";
 
-
 const geist = Geist({
   variable: "--font-sans",
   subsets: ["latin"],
 });
 
 const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://www.guitarcentershop.com"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.guitarjunction.pk"
 ).replace(/\/$/, "");
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default:
-      "Guitar Center | Buy Acoustic, Classical & Electric Guitars in Lahore, Pakistan",
-    template: "%s | Guitar Center",
+      "Guitar Junction | Buy Acoustic, Classical, Electric & Bass Guitars in Lahore, Pakistan",
+    template: "%s | Guitar Junction",
   },
   description:
-    "Shop acoustic, classical, and electric guitars, amplifiers, keyboards, drums, studio gear, and guitar accessories in Lahore with delivery across Pakistan.",
-  applicationName: "Guitar Center",
+    "Shop acoustic, classical, electric, and bass guitars, amplifiers, pedals, strings, and guitar accessories at Guitar Junction in Lahore with nationwide delivery across Pakistan.",
+  keywords: [
+    "Guitar Junction",
+    "buy guitar in Lahore",
+    "guitar shop Lahore",
+    "acoustic guitars Pakistan",
+    "electric guitars Lahore",
+    "classical guitars Pakistan",
+    "bass guitars Lahore",
+    "guitar accessories Pakistan",
+    "guitar strings and amps Lahore",
+  ],
+  applicationName: "Guitar Junction",
   alternates: {
     canonical: SITE_URL,
   },
@@ -39,19 +49,19 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    siteName: "Guitar Center",
+    siteName: "Guitar Junction",
     url: SITE_URL,
     locale: "en_PK",
     title:
-      "Guitar Center | Buy Acoustic, Classical & Electric Guitars in Lahore, Pakistan",
+      "Guitar Junction | Buy Acoustic, Classical, Electric & Bass Guitars in Lahore, Pakistan",
     description:
-      "Shop acoustic, classical, and electric guitars, amps, studio gear, and accessories in Lahore, Pakistan.",
+      "Explore acoustic, classical, electric, and bass guitars, amps, pedals, and guitar accessories in Lahore with fast nationwide shipping across Pakistan.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Guitar Center | Guitars & Musical Instruments in Lahore, Pakistan",
+    title: "Guitar Junction | Guitars & Guitar Accessories in Lahore, Pakistan",
     description:
-      "Browse acoustic, classical, and electric guitars, amplifiers, studio gear, and accessories in Lahore with nationwide delivery in Pakistan.",
+      "Shop acoustic, electric, classical, and bass guitars plus amps, strings, and accessories at Guitar Junction Lahore with delivery across Pakistan.",
   },
   robots: {
     index: true,
@@ -70,12 +80,13 @@ const musicStoreJsonLd = {
   "@context": "https://schema.org",
   "@type": "MusicStore",
   "@id": `${SITE_URL}/#organization`,
-  name: "Guitar Center",
+  name: "Guitar Junction",
   url: SITE_URL,
   logo: `${SITE_URL}/favicon/favicon.svg`,
   description:
-    "Musical instruments storefront in Lahore, Pakistan offering acoustic, classical, and electric guitars, amplifiers, keyboards, drums, studio gear, and accessories.",
+    "Dedicated guitar store in Lahore, Pakistan offering acoustic, classical, electric, and bass guitars, amplifiers, effects pedals, strings, and guitar accessories with nationwide delivery.",
   currenciesAccepted: "PKR",
+  priceRange: "$$",
   areaServed: [
     {
       "@type": "City",
@@ -88,16 +99,13 @@ const musicStoreJsonLd = {
   ],
   address: {
     "@type": "PostalAddress",
+    streetAddress: "Main Boulevard, Gulberg III",
     addressLocality: "Lahore",
     addressRegion: "Punjab",
+    postalCode: "54660",
     addressCountry: "PK",
-    streetAddress: "Sunflower building Gulberg Lahore",
   },
-  telephone: "+923019356202",
-  sameAs: [
-    "https://www.instagram.com/d_guitarcentre/",
-    "[PLACEHOLDER_FACEBOOK_URL]",
-  ],
+  telephone: "+923028125679",
 };
 
 export default function RootLayout({
@@ -114,7 +122,7 @@ export default function RootLayout({
             __html: JSON.stringify(musicStoreJsonLd),
           }}
         />
-       
+
         <Suspense fallback={null}>
           <Header />
         </Suspense>
